@@ -1,0 +1,6 @@
+﻿index=main source="WinEventLog:Security" EventCode=4625 earliest=-15m latest=now
+| stats count AS Failed_Attempts by host
+| where Failed_Attempts >= 3
+| eval Severity="Medium"
+| eval Alert="Potential Brute Force Activity"
+| table host Failed_Attempts Severity Alert

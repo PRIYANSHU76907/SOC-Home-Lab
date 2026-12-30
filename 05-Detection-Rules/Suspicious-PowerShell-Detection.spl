@@ -1,0 +1,7 @@
+﻿index=main source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 earliest=-5m@m latest=@m
+| where match(lower(Image), "(^|[\\\\/])(powershell|pwsh)[.]exe$")
+| where like(lower(CommandLine), "%-windowstyle hidden%")
+| eval Severity="Medium"
+| eval Alert="Suspicious PowerShell Execution"
+| table _time host User Image CommandLine ParentImage Severity Alert
+| sort - _time

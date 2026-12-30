@@ -1,0 +1,25 @@
+﻿# Software installers and binaries
+*.msi
+*.exe
+*.dll
+*.zip
+
+# Local configuration backups
+inputs-backup-*.conf
+
+# Sensitive information
+.env
+.env.*
+*.key
+*.pem
+
+# Raw event logs
+*.evtx
+*.log
+
+# Temporary files
+*.tmp
+Thumbs.db
+
+# Third-party license file
+10-Tools/Sysmon/Eula.txt

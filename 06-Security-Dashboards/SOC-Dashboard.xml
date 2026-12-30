@@ -1,0 +1,164 @@
+<dashboard version="1.1" theme="dark">
+  <label>SOC Security Monitoring Dashboard</label>
+  <description>Windows security monitoring, authentication analysis and threat detection using Splunk.</description>
+
+  <row>
+    <panel>
+      <title>Total Security Events</title>
+      <single>
+        <search>
+          <query>index=main source="WinEventLog:Security"
+| stats count AS Total_Security_Events</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="useColors">0</option>
+        <option name="showSparkline">0</option>
+        <option name="showTrendIndicator">0</option>
+        <option name="useThousandSeparators">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Successful Logins</title>
+      <single>
+        <search>
+          <query>index=main source="WinEventLog:Security" EventCode=4624
+| stats count AS Successful_Logins</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="useColors">1</option>
+        <option name="rangeColors">["0x53a051"]</option>
+        <option name="rangeValues">[]</option>
+        <option name="showSparkline">0</option>
+        <option name="showTrendIndicator">0</option>
+        <option name="useThousandSeparators">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <title>Failed Logins</title>
+      <single>
+        <search>
+          <query>index=main source="WinEventLog:Security" EventCode=4625
+| stats count AS Failed_Logins</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="useColors">1</option>
+        <option name="rangeColors">["0xdc4e41"]</option>
+        <option name="rangeValues">[]</option>
+        <option name="showSparkline">0</option>
+        <option name="showTrendIndicator">0</option>
+        <option name="useThousandSeparators">1</option>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Authentication Activity Over Time</title>
+      <chart>
+        <search>
+          <query>index=main source="WinEventLog:Security" (EventCode=4624 OR EventCode=4625)
+| eval Login_Status=if(EventCode=4624,"Successful","Failed")
+| timechart span=1h count by Login_Status</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.fieldColors">{"Successful":0x53a051,"Failed":0xdc4e41}</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.lineWidth">2</option>
+        <option name="height">280</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Top Windows Event IDs</title>
+      <chart>
+        <search>
+          <query>index=main source="WinEventLog:Security"
+| stats count AS Event_Count by EventCode
+| sort - Event_Count
+| head 10</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.drilldown">none</option>
+        <option name="height">300</option>
+      </chart>
+    </panel>
+
+    <panel>
+      <title>Log Source Distribution</title>
+      <chart>
+        <search>
+          <query>index=main
+| stats count AS Event_Count by source
+| sort - Event_Count</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.drilldown">none</option>
+        <option name="height">300</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Potential Brute-Force Activity</title>
+      <table>
+        <search>
+          <query>index=main source="WinEventLog:Security" EventCode=4625
+| bin _time span=15m
+| stats count AS Failed_Attempts by _time host
+| where Failed_Attempts &gt;= 3
+| eval Severity="Medium"
+| eval Alert="Potential Brute Force Activity"
+| sort - _time
+| table _time host Failed_Attempts Severity Alert</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <option name="rowNumbers">false</option>
+        <option name="wrap">true</option>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Recent Failed Login Events</title>
+      <table>
+        <search>
+          <query>index=main source="WinEventLog:Security" EventCode=4625
+| sort - _time
+| table _time host Account_Name Source_Network_Address Logon_Type EventCode
+| head 20</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">none</option>
+        <option name="rowNumbers">false</option>
+        <option name="wrap">true</option>
+      </table>
+    </panel>
+  </row>
+</dashboard>
